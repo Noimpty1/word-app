@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词大师 - 智能背单词软件</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1b23 0%, #2d2e36 100%);
+            min-height: 100vh;
+        }
+        .hero-title {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .light-mode {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-700">
+        <div class="max-w-6xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">词</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-white">单词大师</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <button id="logoutBtn" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors hidden">
+                        退出登录
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="pt-20 pb-12">
+        <!-- Hero区域 -->
+        <section class="relative overflow-hidden py-16">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-12">
+                    <div class="floating-animation inline-block mb-6">
+                        <img src="hero-learning.png" alt="学习概念图" class="w-32 h-32 mx-auto rounded-2xl shadow-2xl">
+                    </div>
+                    <h2 class="hero-title text-5xl font-bold mb-6">智能背单词</h2>
+                    <p class="text-slate-300 text-xl mb-8 max-w-2xl mx-auto">
+                        采用科学的记忆方法，让单词学习变得简单有趣。支持多种学习模式，智能跟踪学习进度。
+                    </p>
+                </div>
+
+                <!-- 登录表单 -->
+                <div id="loginSection" class="max-w-md mx-auto mb-12">
+                    <div class="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700">
+                        <h3 class="text-2xl font-bold text-white text-center mb-6">开始学习之旅</h3>
+                        <form id="loginForm">
+                            <div class="mb-4">
+                                <label class="block text-slate-300 text-sm font-medium mb-2">用户名</label>
+                                <input type="text" id="username" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入用户名" required>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-slate-300 text-sm font-medium mb-2">密码</label>
+                                <input type="password" id="password" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入密码" required>
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105">
+                                登录 / 注册
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 学习模式选择 -->
+                <div id="modeSelection" class="hidden">
+                    <h3 class="text-3xl font-bold text-white text-center mb-12">选择学习模式</h3>
+                    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        <!-- 学习模式 -->
+                        <div class="mode-card bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700 card-hover cursor-pointer" onclick="startLearning()">
+                            <div class="text-center">
+                                <div class="mode-icon">📚</div>
+                                <h4 class="text-2xl font-bold text-white mb-4">学习模式</h4>
+                                <p class="text-slate-300 mb-6">学习新单词，认识/不认识选择，自动记录进度</p>
+                                <div class="bg-blue-600/20 text-blue-400 px-4 py-2 rounded-lg inline-block">
+                                    今日进度: <span id="todayProgress">0</span>/10
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 复习模式 -->
+                        <div class="mode-card bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700 card-hover cursor-pointer" onclick="startReview()">
+                            <div class="text-center">
+                                <div class="mode-icon">🔄</div>
+                                <h4 class="text-2xl font-bold text-white mb-4">复习模式</h4>
+                                <p class="text-slate-300 mb-6">四选一选择题，巩固今日学习的单词</p>
+                                <div class="bg-emerald-600/20 text-emerald-400 px-4 py-2 rounded-lg inline-block">
+                                    复习今日单词
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 拼写测试 -->
+                        <div class="mode-card bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700 card-hover cursor-pointer" onclick="startSpelling()">
+                            <div class="text-center">
+                                <div class="mode-icon">⌨️</div>
+                                <h4 class="text-2xl font-bold text-white mb-4">拼写测试</h4>
+                                <p class="text-slate-300 mb-6">根据发音和词义拼写单词</p>
+                                <div class="bg-purple-600/20 text-purple-400 px-4 py-2 rounded-lg inline-block">
+                                    拼写练习
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 其他功能 -->
+                    <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-12">
+                        <div class="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 card-hover cursor-pointer" onclick="openNotebook()">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-3xl">📝</div>
+                                <div>
+                                    <h4 class="text-xl font-bold text-white">单词本</h4>
+                                    <p class="text-slate-300">查看和管理不认识的单词</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 card-hover cursor-pointer" onclick="openStats()">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-3xl">📊</div>
+                                <div>
+                                    <h4 class="text-xl font-bold text-white">学习统计</h4>
+                                    <p class="text-slate-300">查看学习进度和统计信息</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-slate-900/50 border-t border-slate-700 py-8">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <p class="text-slate-400">© 2024 单词大师. 让学习变得更简单</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
